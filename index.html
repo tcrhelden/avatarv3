@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>DevBuddy – Avatar Demo (Verbeterd)</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+  <script>mermaid.initialize({ startOnLoad: false });</script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.154.0/build/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+  <h1>DevBuddy – Interactieve Leer-Avatar</h1>
+  <div class="container">
+    <div id="left">
+      <div id="avatarContainer">
+        <canvas id="avatarCanvas"></canvas>
+      </div>
+
+      <div class="controls">
+        <button id="startBtn">🎤 Start praten</button>
+        <button id="stopBtn" disabled>⏹ Stop luisteren</button>
+        <button id="stopSpeechBtn" disabled>🔇 Stop avatar-stem</button>
+      </div>
+
+      <div class="modeSelector">
+        <label for="modeToggle">Modus:</label>
+        <select id="modeToggle">
+          <option value="normal">Normale chat</option>
+          <option value="quiz">Quiz</option>
+          <option value="exercise">Oefening</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="right">
+      <!-- Normale respons -->
+      <div id="responseBlock">
+        <div id="exampleBlock">
+          <h2>Voorbeeld</h2>
+          <div id="exampleText">Stel een vraag zoals: <em>"Hoe werkt een JavaScript for-loop?"</em></div>
+        </div>
+
+        <div id="responseBlock">
+          <h3>Uitleg</h3>
+          <div id="response"><span id="avatarText">De uitleg verschijnt hier.</span></div>
+
+          <h3>Voorbeeldcode</h3>
+          <pre><code id="code" class="language-javascript">/* Wacht op antwoord... */</code></pre>
+
+          <h3>Diagram</h3>
+          <div id="diagram"></div>
+        </div>
+      </div>
+
+      <!-- Quiz sectie -->
+      <div id="quizSection" style="display:none;">
+        <h2>📝 Quiz Mode - Meerkeuze</h2>
+        <div>
+          <label>Onderwerp:</label>
+          <input type="text" id="quizTopic" placeholder="bijv: JavaScript promises">
+        </div>
+        <div style="display:flex; gap:10px; margin:10px 0;">
+          <button id="voiceQuizBtn" style="flex:1; padding:10px; background:#2196F3; color:white; border:none; border-radius:3px; cursor:pointer;">🎤 Zeg onderwerp</button>
+          <button id="generateQuizBtn" style="flex:1; padding:10px; background:#0066ff; color:white; border:none; border-radius:3px; cursor:pointer;">Genereer 10 vragen</button>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center; margin:6px 0;">
+          <label style="margin:0;">Shuffle opties</label>
+          <input type="checkbox" id="shuffleOptions" />
+          <label style="margin-left:10px;">Tijdslimiet (min):</label>
+          <input type="number" id="quizTimeLimit" placeholder="0 = geen" min="0" style="width:80px; margin-left:6px;">
+          <button id="startTestBtn" style="margin-left:8px; padding:8px 10px; background:#ff9800; color:white; border:none; border-radius:3px; cursor:pointer;">Start toets</button>
+          <button id="exportQuizBtn" style="margin-left:auto; padding:8px 10px; background:#607d8b; color:white; border:none; border-radius:3px; cursor:pointer;">📄 Exporteer PDF</button>
+        </div>
+        <div style="margin-bottom:10px;">
+          <button id="examplesQuizBtn" style="padding:8px 12px; background:#4CAF50; color:white; border:none; border-radius:3px; cursor:pointer;">🔎 Voorbeeld onderwerpen</button>
+        </div>
+        <div id="quizContent" style="margin-top:20px;"></div>
+      </div>
+
+      <!-- Oefening sectie -->
+      <div id="exerciseSection" style="display:none;">
+        <h2>💪 Oefenopgave Generator</h2>
+        <div>
+          <label>Onderwerp:</label>
+          <input type="text" id="exerciseTopic" placeholder="bijv: Array manipulatie in JavaScript">
+        </div>
+        <div>
+          <label>Leeftijd leerling (bijv. 12):</label>
+          <input type="number" id="exerciseAge" placeholder="Leeftijd leerling" min="6" max="18">
+        </div>
+        <div style="display:flex; gap:10px; margin:10px 0;">
+          <button id="voiceExerciseBtn" style="flex:1; padding:10px; background:#2196F3; color:white; border:none; border-radius:3px; cursor:pointer;">🎤 Zeg onderwerp</button>
+          <button id="generateExerciseBtn" style="flex:1; padding:10px; background:#4caf50; color:white; border:none; border-radius:3px; cursor:pointer;">Genereer opgave</button>
+        </div>
+        <div style="display:flex; gap:10px; margin-top:6px;">
+          <button id="exportExerciseBtn" style="padding:8px 12px; background:#607d8b; color:white; border:none; border-radius:3px; cursor:pointer;">📄 Exporteer PDF</button>
+        </div>
+        <div style="margin-bottom:10px;">
+          <button id="examplesExerciseBtn" style="padding:8px 12px; background:#4CAF50; color:white; border:none; border-radius:3px; cursor:pointer;">🔎 Voorbeeld onderwerpen</button>
+        </div>
+        <div id="exerciseTask" style="margin-top:20px;"></div>
+      </div>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
